@@ -244,16 +244,33 @@ export default function Canvas() {
 
   const commitText = () => {
     const text = textValue.trim();
+
     if (text) {
+      const canvas = canvasRef.current;
+      const ctx = canvas?.getContext("2d");
+      if (!ctx) return;
+      const fontSize = 20;
+      const fontFamily = "Arial";
+
+      ctx.font = `${fontSize}px ${fontFamily}`;
+
+      const lines = text.split("\n");
+      const width = Math.max(
+        ...lines.map((line) => ctx?.measureText(line).width!),
+      );
+      const height = lines.length * fontSize * 2;
+
       const newShape: Shape = {
         id: crypto.randomUUID(),
         x: textPosition.x,
         y: textPosition.y,
         text,
         type: "Text",
-        fontSize: 20,
-        fontFamily: "Arial",
+        fontSize,
+        fontFamily,
         color: "#1e293b",
+        width,
+        height,
       };
 
       setShapes((prev) => [...prev, newShape]);
@@ -428,11 +445,7 @@ export default function Canvas() {
 
     ctx.strokeStyle = "#3b82f6";
     ctx.lineWidth = 1;
-    ctx.setLineDash([4, 3]);
-
     ctx.strokeRect(shape.x - 4, shape.y - 4, width + 8, height + 8);
-
-    ctx.setLineDash([]);
   };
 
   const drawShape = (
@@ -526,11 +539,12 @@ export default function Canvas() {
       };
     }
 
+    //shape.type === Text
     return {
-      x: shape.x,
-      y: shape.y,
-      width: 0,
-      height: 0,
+      x: shape.x - 4,
+      y: shape.y - 4,
+      width: shape.width + 8,
+      height: shape.height + 8,
     };
   };
 
@@ -664,8 +678,6 @@ export default function Canvas() {
   };
 
   const drawResizeHandles = (ctx: CanvasRenderingContext2D, shape: Shape) => {
-    if (shape.type === "Text") return;
-
     let handles: { x: number; y: number }[];
 
     ctx.fillStyle = "#fffff";

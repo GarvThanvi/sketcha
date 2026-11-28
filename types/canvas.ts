@@ -46,6 +46,8 @@ export interface TextShape {
   fontSize: number;
   fontFamily: string;
   color: string;
+  width: number;
+  height: number;
 }
 
 export interface Line {
