@@ -568,8 +568,6 @@ export default function Canvas() {
     y: number,
     shape: Shape,
   ): string | null => {
-    if (shape.type == "Text") return null;
-
     if (shape.type === "Line") {
       const startDist = Math.hypot(x - shape.x1, y - shape.y1);
       const endDist = Math.hypot(x - shape.x2, y - shape.y2);
@@ -634,6 +632,11 @@ export default function Canvas() {
     }
 
     if (shape.type === "Rectangle") {
+      return { ...shape, x, y, width, height };
+    }
+
+    //for now returning same as rectangle
+    if (shape.type === "Text") {
       return { ...shape, x, y, width, height };
     }
 
