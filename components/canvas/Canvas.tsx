@@ -436,16 +436,9 @@ export default function Canvas() {
     shape: TextShape,
   ) => {
     ctx.font = `${shape.fontSize}px ${shape.fontFamily}`;
-
-    const lines = shape.text.split("\n");
-
-    const width = Math.max(...lines.map((line) => ctx.measureText(line).width));
-
-    const height = lines.length * shape.fontSize * 2;
-
     ctx.strokeStyle = "#3b82f6";
     ctx.lineWidth = 1;
-    ctx.strokeRect(shape.x - 4, shape.y - 4, width + 8, height + 8);
+    ctx.strokeRect(shape.x - 4, shape.y - 4, shape.width + 8, shape.height + 8);
   };
 
   const drawShape = (
