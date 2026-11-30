@@ -636,7 +636,7 @@ export default function Canvas() {
       const canvas = canvasRef?.current;
       const ctx = canvas?.getContext("2d");
       if(!ctx) return { ...shape, x, y, width, height };
-      const fontSize = 20 * (width / originalWidth);
+      const fontSize = Math.max(shape.fontSize, 20 * (width / originalWidth));
   
       const fontFamily = "Arial";
 
