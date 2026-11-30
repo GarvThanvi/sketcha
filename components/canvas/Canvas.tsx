@@ -594,6 +594,9 @@ export default function Canvas() {
 
     let { x, y, width, height } = bounds;
 
+    let originalHeight: number = height;
+    let originalWidth: number = width;
+
     if (handle.includes("w")) {
       width -= dx;
       x += dx;
@@ -630,7 +633,15 @@ export default function Canvas() {
 
     //for now returning same as rectangle
     if (shape.type === "Text") {
-      return { ...shape, x, y, width, height };
+      const canvas = canvasRef?.current;
+      const ctx = canvas?.getContext("2d");
+      if(!ctx) return { ...shape, x, y, width, height };
+      const fontSize = 20 * (width / originalHeight);
+  
+      const fontFamily = "Arial";
+
+      ctx.font = `${fontSize}px ${fontFamily}`;
+      return { ...shape, x, y, width, height, fontSize };
     }
 
     if (shape.type === "Square" || shape.type === "Circle") {
