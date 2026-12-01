@@ -97,6 +97,14 @@ export default function Canvas() {
             setActiveHandle(handle);
             return;
           }
+
+          if (!handle && selectedShape.type == "Text") {
+            setIsTyping(true);
+            setShapes((prev) =>
+              prev.filter((shape) => shape.id !== selectedShapeId),
+            );
+            setTextValue(selectedShape.text);
+          }
         }
       }
 
@@ -281,6 +289,9 @@ export default function Canvas() {
   };
 
   const cancelText = () => {
+    if (textValue) {
+      commitText();
+    }
     setIsTyping(false);
     setTextValue("");
   };
@@ -635,9 +646,10 @@ export default function Canvas() {
     if (shape.type === "Text") {
       const canvas = canvasRef?.current;
       const ctx = canvas?.getContext("2d");
-      if(!ctx) return { ...shape, x, y, width, height };
-      const fontSize = Math.max(shape.fontSize, 20 * (width / originalWidth));
-  
+      if (!ctx) return { ...shape, x, y, width, height };
+      let fontSize = shape.fontSize * (width / originalWidth);
+      if (fontSize < 20) fontSize = 20;
+
       const fontFamily = "Arial";
 
       ctx.font = `${fontSize}px ${fontFamily}`;
