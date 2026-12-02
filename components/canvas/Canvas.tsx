@@ -97,14 +97,6 @@ export default function Canvas() {
             setActiveHandle(handle);
             return;
           }
-
-          if (!handle && selectedShape.type == "Text") {
-            setIsTyping(true);
-            setShapes((prev) =>
-              prev.filter((shape) => shape.id !== selectedShapeId),
-            );
-            setTextValue(selectedShape.text);
-          }
         }
       }
 
@@ -137,6 +129,22 @@ export default function Canvas() {
 
     setStartPoint({ x, y });
     setIsDrawing(true);
+  };
+
+
+  const handleDoubleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
+    if (tool !== "selection") return;
+    const { x, y } = getMousePosition(e);
+    const target = getShapeAtPosition(x, y);
+    if (!target || target.type !== "Text") return;
+
+    dragRef.current = null;
+    setAction(null);
+    setShapes((prev) => prev.filter((shape) => shape.id !== target.id));
+    setSelectedShapeId(null);
+    setTextPosition({ x: target.x, y: target.y });
+    setTextValue(target.text);
+    setIsTyping(true);
   };
 
   const handleMouseMove = (e: React.MouseEvent<HTMLCanvasElement>) => {
@@ -821,6 +829,7 @@ export default function Canvas() {
           width={dimensions.width}
           height={dimensions.height}
           onMouseDown={handleMouseDown}
+          onDoubleClick={handleDoubleClick}
           onMouseMove={handleMouseMove}
           onMouseUp={handleMouseUp}
           onMouseLeave={handleMouseUp}
