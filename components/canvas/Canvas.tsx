@@ -330,8 +330,8 @@ export default function Canvas() {
     const hasArea =
       currentShape !== null &&
       (currentShape.type === "Line"
-        ? currentShape.x1 !== currentShape.y1 ||
-          currentShape.x2 !== currentShape.y2
+        ? currentShape.x1 !== currentShape.x2 ||
+          currentShape.y1 !== currentShape.y2
         : currentShape.type === "Circle"
           ? currentShape.radius > 0
           : currentShape.type === "Square"
@@ -707,7 +707,7 @@ export default function Canvas() {
   const drawResizeHandles = (ctx: CanvasRenderingContext2D, shape: Shape) => {
     let handles: { x: number; y: number }[];
 
-    ctx.fillStyle = "#fffff";
+    ctx.fillStyle = "#ffffff";
     ctx.strokeStyle = "#3b82f6";
     ctx.lineWidth = 1.5;
 
