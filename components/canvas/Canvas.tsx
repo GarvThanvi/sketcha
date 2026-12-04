@@ -650,12 +650,20 @@ export default function Canvas() {
       return { ...shape, x, y, width, height };
     }
 
-    //for now returning same as rectangle
     if (shape.type === "Text") {
       const canvas = canvasRef?.current;
       const ctx = canvas?.getContext("2d");
       if (!ctx) return { ...shape, x, y, width, height };
       let fontSize = shape.fontSize * (width / originalWidth);
+
+      const lines = shape.text.split("\n");
+      const currentFontWidth = Math.max(
+        ...lines.map((line) => ctx?.measureText(line).width!),
+      );
+      const currentFontHeight = lines.length * fontSize;
+      
+      if(currentFontHeight > height) fontSize = height;
+      if(currentFontWidth > width) width = currentFontWidth
       if (fontSize < 20) fontSize = 20;
 
       const fontFamily = "Arial";
