@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Shape, TextShape, Tool, Bounds } from "../../types/canvas";
 import Toolbar from "./Toolbar";
+import { parse } from "path";
 
 const HANDLE_SIZE = 8;
 
@@ -12,6 +13,7 @@ export default function Canvas() {
   const [tool, setTool] = useState<Tool>("selection");
 
   const [shapes, setShapes] = useState<Shape[]>([]);
+  const [isLoaded, setIsLoaded] = useState<boolean>(false);
 
   const [isDrawing, setIsDrawing] = useState(false);
 
@@ -47,6 +49,30 @@ export default function Canvas() {
     originalShape: Shape;
     handle: string;
   } | null>(null);
+
+  useEffect(() => {
+    try {
+      const savedShapes = localStorage.getItem("saved_shapes");
+      if (savedShapes) {
+        const parsedShapes: Shape[] = JSON.parse(savedShapes);
+        setShapes(parsedShapes);
+      }
+    } catch (error) {
+      console.error("Failed to load shapes from local storage ", error);
+    } finally {
+      setIsLoaded(true);
+    }
+  }, []);
+
+  useEffect(() => {
+    if (isLoaded) {
+      try {
+        localStorage.setItem("saved_shapes", JSON.stringify(shapes));
+      } catch (error) {
+        console.error("Failed to save shapes to localStorage:", error);
+      }
+    }
+  }, [shapes, isLoaded]);
 
   useEffect(() => {
     if (isTyping) {
@@ -130,7 +156,6 @@ export default function Canvas() {
     setStartPoint({ x, y });
     setIsDrawing(true);
   };
-
 
   const handleDoubleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
     if (tool !== "selection") return;
@@ -661,9 +686,9 @@ export default function Canvas() {
         ...lines.map((line) => ctx?.measureText(line).width!),
       );
       const currentFontHeight = lines.length * fontSize;
-      
-      if(currentFontHeight > height) fontSize = height;
-      if(currentFontWidth > width) width = currentFontWidth
+
+      if (currentFontHeight > height) fontSize = height;
+      if (currentFontWidth > width) width = currentFontWidth;
       if (fontSize < 20) fontSize = 20;
 
       const fontFamily = "Arial";
