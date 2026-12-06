@@ -101,7 +101,10 @@ export default function Canvas() {
   //starts drawing
   const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const { x, y } = getMousePosition(e);
-
+    if(isTyping){
+      commitText();
+      return;
+    }
     if (tool === "selection") {
       if (selectedShapeId) {
         const selectedShape = shapes.find(
@@ -158,7 +161,7 @@ export default function Canvas() {
   };
 
   const handleDoubleClick = (e: React.MouseEvent<HTMLCanvasElement>) => {
-    if (tool !== "selection") return;
+    if (tool !== "selection" || isTyping) return;
     const { x, y } = getMousePosition(e);
     const target = getShapeAtPosition(x, y);
     if (!target || target.type !== "Text") return;
@@ -330,6 +333,7 @@ export default function Canvas() {
   };
 
   const handleSelectTool = (nextTool: Tool) => {
+    if(isTyping) commitText();
     setTool(nextTool);
     // Abandon any in-progress gesture so it cannot finish as a different shape.
     setIsDrawing(false);
