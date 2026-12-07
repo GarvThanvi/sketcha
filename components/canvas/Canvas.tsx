@@ -33,10 +33,12 @@ export default function Canvas() {
 
   const [selectedShapeId, setSelectedShapeId] = useState<string | null>(null);
 
+  const [tempTextShape, setTempTextShape] = useState<TextShape | null>(null);
+
   const [action, setAction] = useState<"moving" | "resizing" | null>(null);
 
   const [activeHandle, setActiveHandle] = useState<string | null>(null);
-
+  
   const dragRef = useRef<{
     startX: number;
     startY: number;
@@ -101,7 +103,7 @@ export default function Canvas() {
   //starts drawing
   const handleMouseDown = (e: React.MouseEvent<HTMLCanvasElement>) => {
     const { x, y } = getMousePosition(e);
-    if(isTyping){
+    if (isTyping) {
       commitText();
       return;
     }
@@ -165,7 +167,7 @@ export default function Canvas() {
     const { x, y } = getMousePosition(e);
     const target = getShapeAtPosition(x, y);
     if (!target || target.type !== "Text") return;
-
+    setTempTextShape(target);
     dragRef.current = null;
     setAction(null);
     setShapes((prev) => prev.filter((shape) => shape.id !== target.id));
@@ -293,8 +295,8 @@ export default function Canvas() {
       const canvas = canvasRef.current;
       const ctx = canvas?.getContext("2d");
       if (!ctx) return;
-      const fontSize = 20;
-      const fontFamily = "Arial";
+      const fontSize = tempTextShape ? tempTextShape?.fontSize : 20;
+      const fontFamily = tempTextShape ? tempTextShape?.fontFamily : "Arial";
 
       ctx.font = `${fontSize}px ${fontFamily}`;
 
@@ -319,6 +321,7 @@ export default function Canvas() {
 
       setShapes((prev) => [...prev, newShape]);
     }
+    setTempTextShape(null);
     setIsTyping(false);
     setTextValue("");
     setTool("selection");
@@ -333,7 +336,7 @@ export default function Canvas() {
   };
 
   const handleSelectTool = (nextTool: Tool) => {
-    if(isTyping) commitText();
+    if (isTyping) commitText();
     setTool(nextTool);
     // Abandon any in-progress gesture so it cannot finish as a different shape.
     setIsDrawing(false);
@@ -642,7 +645,7 @@ export default function Canvas() {
 
     let { x, y, width, height } = bounds;
 
-    let originalHeight: number = height;
+    // let originalHeight: number = height;
     let originalWidth: number = width;
 
     if (handle.includes("w")) {
@@ -895,12 +898,12 @@ export default function Canvas() {
               left: textPosition.x,
               top: textPosition.y,
               zIndex: 20,
-              fontSize: 20,
-              fontFamily: "Arial",
+              fontSize: tempTextShape?.fontSize || 20,
+              fontFamily: tempTextShape?.fontFamily || "Arial",
               color: "#1e293b",
               background: "transparent",
-              minWidth: 200,
-              minHeight: 30,
+              minWidth: "100vw",
+              minHeight: "100vh",
               padding: 0,
               margin: 0,
               border: "none",
