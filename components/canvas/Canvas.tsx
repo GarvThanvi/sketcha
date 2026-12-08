@@ -813,6 +813,9 @@ export default function Canvas() {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
+      // Keys typed into the text box, or used with Ctrl/Cmd/Alt, are not canvas shortcuts.
+      if (isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
+
       switch (e.key) {
         case "r":
         case "R":
@@ -842,15 +845,13 @@ export default function Canvas() {
 
       if (!selectedShapeId) return;
 
-      if (isTyping) return;
-
       if (e.key === "Delete" || e.key === "Backspace") {
         setShapes((prev) =>
           prev.filter((shape) => shape.id !== selectedShapeId),
         );
+        setSelectedShapeId(null);
+        dragRef.current = null;
       }
-      setSelectedShapeId(null);
-      dragRef.current = null;
     };
 
     window.addEventListener("keydown", handleKeyDown);
