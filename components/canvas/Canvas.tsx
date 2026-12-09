@@ -692,9 +692,9 @@ export default function Canvas() {
       const currentFontWidth = Math.max(
         ...lines.map((line) => ctx?.measureText(line).width!),
       );
-      const currentFontHeight = lines.length * fontSize;
+      const currentFontHeight = lines.length * fontSize * 2;
 
-      if (currentFontHeight > height) fontSize = height;
+      if (currentFontHeight > height) height = currentFontHeight;
       if (currentFontWidth > width) width = currentFontWidth;
       if (fontSize < 20) fontSize = 20;
 
