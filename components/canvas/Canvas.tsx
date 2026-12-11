@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import type { Shape, TextShape, Tool, Bounds } from "../../types/canvas";
 import Toolbar from "./Toolbar";
+import ShareButton from "./ShareButton";
 import { parse } from "path";
 
 const HANDLE_SIZE = 8;
@@ -865,6 +866,7 @@ export default function Canvas() {
     <>
       <div className="relative h-screen w-screen overflow-hidden">
         <Toolbar tool={tool} onSelectTool={handleSelectTool} />
+        <ShareButton />
         <canvas
           ref={canvasRef}
           width={dimensions.width}
