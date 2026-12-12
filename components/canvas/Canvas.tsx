@@ -39,7 +39,7 @@ export default function Canvas() {
   const [action, setAction] = useState<"moving" | "resizing" | null>(null);
 
   const [activeHandle, setActiveHandle] = useState<string | null>(null);
-  
+
   const dragRef = useRef<{
     startX: number;
     startY: number;
@@ -688,6 +688,7 @@ export default function Canvas() {
       const ctx = canvas?.getContext("2d");
       if (!ctx) return { ...shape, x, y, width, height };
       let fontSize = shape.fontSize * (width / originalWidth);
+      fontSize = Math.max(fontSize, 20);
 
       const lines = shape.text.split("\n");
       const currentFontWidth = Math.max(
@@ -695,9 +696,12 @@ export default function Canvas() {
       );
       const currentFontHeight = lines.length * fontSize * 2;
 
-      if (currentFontHeight > height) height = currentFontHeight;
-      if (currentFontWidth > width) width = currentFontWidth;
-      if (fontSize < 20) fontSize = 20;
+      if (currentFontHeight > height) {
+        height = currentFontHeight;
+      }
+      if (currentFontWidth > width) {
+        width = currentFontWidth;
+      }
 
       const fontFamily = "Arial";
 
