@@ -11,7 +11,7 @@ const dimensionSchema = z
 
 const rectangleSchema = z.object({
   id: idSchema,
-  type: z.literal("rectangle"),
+  type: z.literal("Rectangle"),
   x: coordinateSchema,
   y: coordinateSchema,
   width: dimensionSchema,
@@ -20,16 +20,15 @@ const rectangleSchema = z.object({
 
 const squareSchema = z.object({
   id: idSchema,
-  type: z.literal("square"),
+  type: z.literal("Square"),
   x: coordinateSchema,
   y: coordinateSchema,
-  width: dimensionSchema,
-  height: dimensionSchema,
+  side: dimensionSchema,
 });
 
 const circleSchema = z.object({
   id: idSchema,
-  type: z.literal("circle"),
+  type: z.literal("Circle"),
   x: coordinateSchema,
   y: coordinateSchema,
   radius: dimensionSchema,
@@ -37,7 +36,7 @@ const circleSchema = z.object({
 
 const lineSchema = z.object({
   id: idSchema,
-  type: z.literal("line"),
+  type: z.literal("Line"),
   x1: coordinateSchema,
   y1: coordinateSchema,
   x2: coordinateSchema,
@@ -46,13 +45,13 @@ const lineSchema = z.object({
 
 const textSchema = z.object({
   id: idSchema,
-  type: z.literal("text"),
+  type: z.literal("Text"),
   x: coordinateSchema,
   y: coordinateSchema,
   text: z.string().max(5000),
   width: dimensionSchema,
   height: dimensionSchema,
-  fontSize: z.number().finite().positive().max(200).optional(),
+  fontSize: z.number().finite().positive().optional(),
   color: z.string().max(50).optional(),
 });
 
