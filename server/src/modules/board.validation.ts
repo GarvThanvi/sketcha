@@ -66,3 +66,7 @@ export const shapeSchema = z.discriminatedUnion("type", [
 export const createBoardSchema = z.object({
   data: z.array(shapeSchema).max(10000).default([]),
 });
+
+export const updateBoardSchema = z.object({
+  data: z.array(shapeSchema).max(10000).default([]),
+});
