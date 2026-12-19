@@ -1,14 +1,19 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { createBoard, getBoard, updateBoard } from "@/lib/boardApi";
+import type { Board } from "@/lib/boardApi";
 import type { Shape, TextShape, Tool, Bounds } from "../../types/canvas";
 import Toolbar from "./Toolbar";
 import ShareButton from "./ShareButton";
-import { parse } from "path";
+
+interface CanvasProps {
+  boardToken?: string;
+}
 
 const HANDLE_SIZE = 8;
 
-export default function Canvas() {
+export default function Canvas({ boardToken }: CanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   const [tool, setTool] = useState<Tool>("selection");
