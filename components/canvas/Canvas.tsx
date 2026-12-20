@@ -21,6 +21,10 @@ export default function Canvas({ boardToken }: CanvasProps) {
   const [shapes, setShapes] = useState<Shape[]>([]);
   const [isLoaded, setIsLoaded] = useState<boolean>(false);
 
+  const [activeBoardToken, setActiveBoardToken] = useState<string | null>(null);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const skipNextSaveRef = useRef(false);
+
   const [isDrawing, setIsDrawing] = useState(false);
 
   const [startPoint, setStartPoint] = useState({ x: 0, y: 0 });
