@@ -6,12 +6,25 @@ import type { Board } from "@/lib/boardApi";
 import type { Shape, TextShape, Tool, Bounds } from "../../types/canvas";
 import Toolbar from "./Toolbar";
 import ShareButton from "./ShareButton";
+import { create } from "domain";
 
 interface CanvasProps {
   boardToken?: string;
 }
 
 const HANDLE_SIZE = 8;
+
+let pendingDefaultBoardCreation: Promise<Board> | null = null;
+
+const createDefaultBoard = () => {
+  if (!pendingDefaultBoardCreation) {
+    pendingDefaultBoardCreation = createBoard().finally(() => {
+      pendingDefaultBoardCreation = null;
+    });
+  }
+
+  return pendingDefaultBoardCreation;
+};
 
 export default function Canvas({ boardToken }: CanvasProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -63,28 +76,79 @@ export default function Canvas({ boardToken }: CanvasProps) {
   } | null>(null);
 
   useEffect(() => {
-    try {
-      const savedShapes = localStorage.getItem("saved_shapes");
-      if (savedShapes) {
-        const parsedShapes: Shape[] = JSON.parse(savedShapes);
-        setShapes(parsedShapes);
+    let cancelled = false;
+
+    const initializeBoard = async () => {
+      setIsLoaded(false);
+      setLoadError(null);
+
+      try {
+        let board: Board | null = null;
+        let token: string;
+
+        if (boardToken) {
+          token = boardToken;
+          board = await getBoard(token);
+        } else {
+          const savedToken = localStorage.getItem("default_board_token");
+
+          if (savedToken) {
+            try {
+              token = savedToken;
+              board = await getBoard(token);
+            } catch (error) {
+              console.warn("Previous board could not be loaded:", error);
+              localStorage.removeItem("default_board_token");
+            }
+          }
+
+          if (!board) {
+            board = await createDefaultBoard();
+            token = board.shareToken;
+            localStorage.setItem("default_board_token", token);
+          }
+        }
+
+        if (cancelled) return;
+
+        skipNextSaveRef.current = true;
+        setShapes(board.data ?? []);
+        setActiveBoardToken(token!);
+        setIsLoaded(true);
+      } catch (error) {
+        console.error("Board initialization failed:", error);
+
+        if (!cancelled) {
+          setLoadError("Unable to load your board. Please try again.");
+        }
       }
-    } catch (error) {
-      console.error("Failed to load shapes from local storage ", error);
-    } finally {
-      setIsLoaded(true);
-    }
-  }, []);
+    };
+
+    initializeBoard();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [boardToken]);
 
   useEffect(() => {
-    if (isLoaded) {
-      try {
-        localStorage.setItem("saved_shapes", JSON.stringify(shapes));
-      } catch (error) {
-        console.error("Failed to save shapes to localStorage:", error);
-      }
+    if (!isLoaded || !activeBoardToken) return;
+
+    if (skipNextSaveRef.current) {
+      skipNextSaveRef.current = false;
+      return;
     }
-  }, [shapes, isLoaded]);
+
+    const timeout = setTimeout(async () => {
+      try {
+        await updateBoard(activeBoardToken, shapes);
+      } catch (error) {
+        console.error("Failed to save board:", error);
+      }
+    }, 800);
+
+    return () => clearTimeout(timeout);
+  }, [shapes, isLoaded, activeBoardToken]);
 
   useEffect(() => {
     if (isTyping) {
@@ -874,6 +938,22 @@ export default function Canvas({ boardToken }: CanvasProps) {
       window.removeEventListener("keydown", handleKeyDown);
     };
   }, [selectedShapeId, isTyping]);
+
+  if (loadError) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        {loadError}
+      </div>
+    );
+  }
+
+  if (!isLoaded) {
+    return (
+      <div className="flex h-screen items-center justify-center">
+        Loading canvas...
+      </div>
+    );
+  }
 
   return (
     <>
