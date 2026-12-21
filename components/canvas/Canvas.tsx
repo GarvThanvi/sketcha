@@ -7,6 +7,7 @@ import type { Shape, TextShape, Tool, Bounds } from "../../types/canvas";
 import Toolbar from "./Toolbar";
 import ShareButton from "./ShareButton";
 import { create } from "domain";
+import ShareModal from "./ShareModal";
 
 interface CanvasProps {
   boardToken?: string;
@@ -61,6 +62,8 @@ export default function Canvas({ boardToken }: CanvasProps) {
   const [action, setAction] = useState<"moving" | "resizing" | null>(null);
 
   const [activeHandle, setActiveHandle] = useState<string | null>(null);
+
+  const [isShareOpen, setIsShareOpen] = useState<boolean>(false);
 
   const dragRef = useRef<{
     startX: number;
@@ -939,6 +942,11 @@ export default function Canvas({ boardToken }: CanvasProps) {
     };
   }, [selectedShapeId, isTyping]);
 
+  const handleShareClick = () => {
+    console.log("yes")
+    setIsShareOpen((prev) => !prev);
+  };
+
   if (loadError) {
     return (
       <div className="flex h-screen items-center justify-center">
@@ -959,7 +967,8 @@ export default function Canvas({ boardToken }: CanvasProps) {
     <>
       <div className="relative h-screen w-screen overflow-hidden">
         <Toolbar tool={tool} onSelectTool={handleSelectTool} />
-        <ShareButton />
+        <ShareButton handleShareClick={handleShareClick} />
+        <ShareModal isShareOpen={isShareOpen}></ShareModal>
         <canvas
           ref={canvasRef}
           width={dimensions.width}

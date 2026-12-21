@@ -1,6 +1,10 @@
 "use client";
 
-export default function ShareButton() {
+interface ShareButtonProps {
+  handleShareClick: () => void;
+}
+
+export default function ShareButton({ handleShareClick }: ShareButtonProps) {
   return (
     <div className="pointer-events-none fixed top-5 right-5 z-10">
       <button
@@ -23,7 +27,9 @@ export default function ShareButton() {
           <circle cx="18" cy="19" r="2.5" />
           <path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4" />
         </svg>
-        <span className="block leading-none">Share</span>
+        <button className="block leading-none" onClick={handleShareClick}>
+          Share
+        </button>
       </button>
     </div>
   );
