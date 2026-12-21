@@ -894,8 +894,8 @@ export default function Canvas({ boardToken }: CanvasProps) {
 
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      // Keys typed into the text box, or used with Ctrl/Cmd/Alt, are not canvas shortcuts.
-      if (isTyping || e.ctrlKey || e.metaKey || e.altKey) return;
+      // Keys typed into the text box or share modal, or used with Ctrl/Cmd/Alt, are not canvas shortcuts.
+      if (isTyping || isShareOpen || e.ctrlKey || e.metaKey || e.altKey) return;
 
       switch (e.key) {
         case "r":
@@ -940,11 +940,10 @@ export default function Canvas({ boardToken }: CanvasProps) {
     return () => {
       window.removeEventListener("keydown", handleKeyDown);
     };
-  }, [selectedShapeId, isTyping]);
+  }, [selectedShapeId, isTyping, isShareOpen]);
 
   const handleShareClick = () => {
-    console.log("yes")
-    setIsShareOpen((prev) => !prev);
+    setIsShareOpen(true);
   };
 
   if (loadError) {
@@ -968,7 +967,12 @@ export default function Canvas({ boardToken }: CanvasProps) {
       <div className="relative h-screen w-screen overflow-hidden">
         <Toolbar tool={tool} onSelectTool={handleSelectTool} />
         <ShareButton handleShareClick={handleShareClick} />
-        <ShareModal isShareOpen={isShareOpen}></ShareModal>
+        {isShareOpen && activeBoardToken && (
+          <ShareModal
+            boardToken={activeBoardToken}
+            onClose={() => setIsShareOpen(false)}
+          />
+        )}
         <canvas
           ref={canvasRef}
           width={dimensions.width}
