@@ -4,6 +4,7 @@ import "dotenv/config";
 import boardRouter from "./modules/board.route";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
+import { prisma } from "./config/database";
 
 const app = express();
 const PORT = process.env.PORT;
@@ -24,6 +25,49 @@ app.use("/api/board", boardRouter);
 
 io.on("connection", (socket) => {
   console.log(`Client connected ${socket.id}`);
+
+  socket.on("board:join", async (token, callback) => {
+    try {
+      if (typeof token !== "string" || token.length < 32) {
+        return callback({
+          success: false,
+          message: "Invalid board token",
+        });
+      }
+
+      const board = await prisma.board.findUnique({
+        where: {
+          shareToken: token,
+        },
+        select: {
+          id: true,
+          data: true,
+        },
+      });
+
+      if (!board) {
+        return callback({
+          success: false,
+          message: "Board not found",
+        });
+      }
+
+      await socket.join(`board:${board.id}`);
+
+      callback({
+        success: true,
+        boardId: board.id,
+        data: board.data,
+      });
+    } catch (error) {
+      console.error("Error joining board:", error);
+      
+      return callback({
+        success: false,
+        message: "Unable to join board",
+      });
+    }
+  });
 
   socket.on("disconnection", () => {
     console.log(`Client disconnected ${socket.id}`);
