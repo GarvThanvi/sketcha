@@ -8,6 +8,7 @@ import Toolbar from "./Toolbar";
 import ShareButton from "./ShareButton";
 import { create } from "domain";
 import ShareModal from "./ShareModal";
+import { joinBoard } from "@/lib/boardSocket";
 
 interface CanvasProps {
   boardToken?: string;
@@ -152,6 +153,28 @@ export default function Canvas({ boardToken }: CanvasProps) {
 
     return () => clearTimeout(timeout);
   }, [shapes, isLoaded, activeBoardToken]);
+
+  useEffect(() => {
+    if (!isLoaded || !activeBoardToken) return;
+
+    let cancelled = false;
+
+    const connectToBoard = async () => {
+      try {
+        const response = await joinBoard(activeBoardToken);
+        if (cancelled) return;
+        console.log("Successfully joined board: ", response.boardId);
+      } catch (error) {
+        console.error("Socket connection failed:", error);
+      }
+    };
+
+    connectToBoard();
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isLoaded, activeBoardToken]);
 
   useEffect(() => {
     if (isTyping) {
