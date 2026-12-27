@@ -8,7 +8,11 @@ import Toolbar from "./Toolbar";
 import ShareButton from "./ShareButton";
 import { create } from "domain";
 import ShareModal from "./ShareModal";
-import { createBoardFailureResponse, joinBoard } from "@/lib/boardSocket";
+import {
+  createBoardFailureResponse,
+  joinBoard,
+  shapeCreate,
+} from "@/lib/boardSocket";
 import { socket } from "@/lib/socket";
 
 interface CanvasProps {
@@ -405,7 +409,7 @@ export default function Canvas({ boardToken }: CanvasProps) {
     }
   };
 
-  const commitText = () => {
+  const commitText = async () => {
     const text = textValue.trim();
 
     if (text) {
@@ -437,6 +441,7 @@ export default function Canvas({ boardToken }: CanvasProps) {
       };
 
       setShapes((prev) => [...prev, newShape]);
+      await shapeCreate(activeBoardToken, [...shapes, newShape]);
     }
     setTempTextShape(null);
     setIsTyping(false);
@@ -465,7 +470,7 @@ export default function Canvas({ boardToken }: CanvasProps) {
     setActiveHandle(null);
   };
 
-  const handleMouseUp = () => {
+  const handleMouseUp = async () => {
     if (tool === "selection") {
       dragRef.current = null;
       resizeRef.current = null;
@@ -491,16 +496,7 @@ export default function Canvas({ boardToken }: CanvasProps) {
 
     if (currentShape && hasArea) {
       setShapes((prev) => [...prev, currentShape]);
-      socket.emit(
-        "shape:create",
-        {
-          shapes: [...shapes, currentShape],
-          activeBoardToken,
-        },
-        (response: createBoardFailureResponse) => {
-          console.log("Realtime updates failed for this one", response);
-        },
-      );
+      await shapeCreate(activeBoardToken, [...shapes, currentShape]);
     }
     setIsDrawing(false);
     setTool("selection");

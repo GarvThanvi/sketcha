@@ -70,10 +70,10 @@ io.on("connection", (socket) => {
     }
   });
 
-  socket.on("shape:create", async ({ shapes, activeBoardToken }, callback) => {
+  socket.on("shape:create", async ({ shapes, token }, callback) => {
     const parsedBody = shapeCreateSchema.safeParse({
       shapes,
-      activeBoardToken,
+      token,
     });
 
     if (!parsedBody.success) {
@@ -84,7 +84,7 @@ io.on("connection", (socket) => {
     }
 
     const updatedBoard = await prisma.board.update({
-      where: { shareToken: activeBoardToken },
+      where: { shareToken: token },
       data: { data: shapes },
     });
 

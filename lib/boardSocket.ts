@@ -1,3 +1,4 @@
+import { Shape } from "@/types/canvas";
 import { socket } from "./socket";
 
 interface JoinBoardResponse {
@@ -28,5 +29,28 @@ export const joinBoard = (token: string): Promise<JoinBoardResponse> => {
     });
 
     socket.once("connect_error", reject);
+  });
+};
+
+export const shapeCreate = (token: string | null, shapes: Shape[]): Promise<void> => {
+  return new Promise((resolve, reject) => {
+    if (!socket.connected) {
+      socket.connect();
+    }
+    if (!token) return;
+
+    socket.emit(
+      "shape:create",
+      { token, shapes },
+      (response: createBoardFailureResponse) => {
+        if (!response.success) {
+          reject();
+          console.log("No realtime updates for this one ", response);
+          return;
+        }
+      },
+    );
+
+    resolve();
   });
 };
