@@ -5,6 +5,7 @@ import boardRouter from "./modules/board.route";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 import { prisma } from "./config/database";
+import { shapeCreateSchema } from "./modules/board.validation";
 
 const app = express();
 const PORT = process.env.PORT;
@@ -61,12 +62,35 @@ io.on("connection", (socket) => {
       });
     } catch (error) {
       console.error("Error joining board:", error);
-      
+
       return callback({
         success: false,
         message: "Unable to join board",
       });
     }
+  });
+
+  socket.on("shape:create", async ({ shapes, activeBoardToken }, callback) => {
+    const parsedBody = shapeCreateSchema.safeParse({
+      shapes,
+      activeBoardToken,
+    });
+
+    if (!parsedBody.success) {
+      return callback({
+        success: false,
+        error: parsedBody.error.issues[0]?.message,
+      });
+    }
+
+    const updatedBoard = await prisma.board.update({
+      where: { shareToken: activeBoardToken },
+      data: { data: shapes },
+    });
+
+    socket
+      .to(`board:${updatedBoard.id}`)
+      .emit("shape:created", { updatedShapes: updatedBoard.data });
   });
 
   socket.on("disconnection", () => {

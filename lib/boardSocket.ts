@@ -7,6 +7,11 @@ interface JoinBoardResponse {
   message?: string;
 }
 
+export interface createBoardFailureResponse {
+  success: boolean;
+  error: string;
+}
+
 export const joinBoard = (token: string): Promise<JoinBoardResponse> => {
   return new Promise((resolve, reject) => {
     if (!socket.connected) {

@@ -70,3 +70,8 @@ export const createBoardSchema = z.object({
 export const updateBoardSchema = z.object({
   data: z.array(shapeSchema).max(10000).default([]),
 });
+
+export const shapeCreateSchema = z.object({
+  data: z.array(shapeSchema).max(10000).default([]),
+  token: z.string().min(1, "Share Token is required"),
+});

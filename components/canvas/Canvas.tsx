@@ -8,7 +8,8 @@ import Toolbar from "./Toolbar";
 import ShareButton from "./ShareButton";
 import { create } from "domain";
 import ShareModal from "./ShareModal";
-import { joinBoard } from "@/lib/boardSocket";
+import { createBoardFailureResponse, joinBoard } from "@/lib/boardSocket";
+import { socket } from "@/lib/socket";
 
 interface CanvasProps {
   boardToken?: string;
@@ -175,6 +176,22 @@ export default function Canvas({ boardToken }: CanvasProps) {
       cancelled = true;
     };
   }, [isLoaded, activeBoardToken]);
+
+  useEffect(() => {
+    const handleShapeUpdate = ({
+      updatedShapes,
+    }: {
+      updatedShapes: Shape[];
+    }) => {
+      setShapes(updatedShapes);
+    };
+
+    socket.on("shape:created", handleShapeUpdate);
+
+    return () => {
+      socket.off("shape:created", handleShapeUpdate);
+    };
+  }, []);
 
   useEffect(() => {
     if (isTyping) {
@@ -474,6 +491,16 @@ export default function Canvas({ boardToken }: CanvasProps) {
 
     if (currentShape && hasArea) {
       setShapes((prev) => [...prev, currentShape]);
+      socket.emit(
+        "shape:create",
+        {
+          shapes: [...shapes, currentShape],
+          activeBoardToken,
+        },
+        (response: createBoardFailureResponse) => {
+          console.log("Realtime updates failed for this one", response);
+        },
+      );
     }
     setIsDrawing(false);
     setTool("selection");
