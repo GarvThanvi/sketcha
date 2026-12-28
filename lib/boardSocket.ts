@@ -13,6 +13,11 @@ export interface createBoardFailureResponse {
   error: string;
 }
 
+export interface deleteBoardFailureResponse {
+  success: boolean;
+  error: string;
+}
+
 export const joinBoard = (token: string): Promise<JoinBoardResponse> => {
   return new Promise((resolve, reject) => {
     if (!socket.connected) {
@@ -54,3 +59,27 @@ export const shapeCreate = (token: string | null, shapes: Shape[]): Promise<void
     resolve();
   });
 };
+
+export const shapeDelete = (token: string | null, shapes: Shape[]): Promise<void> => {
+  return new Promise((resolve, reject) => {
+    if (!socket.connected) {
+      socket.connect();
+    }
+    if (!token) return;
+
+    socket.emit(
+      "shape:delete",
+      { token, shapes },
+      (response: deleteBoardFailureResponse) => {
+        if (!response.success) {
+          reject();
+          console.log("No realtime updates for this one ", response);
+          return;
+        }
+      },
+    );
+
+    resolve();
+  });
+};
+

@@ -12,6 +12,7 @@ import {
   createBoardFailureResponse,
   joinBoard,
   shapeCreate,
+  shapeDelete,
 } from "@/lib/boardSocket";
 import { socket } from "@/lib/socket";
 
@@ -191,9 +192,11 @@ export default function Canvas({ boardToken }: CanvasProps) {
     };
 
     socket.on("shape:created", handleShapeUpdate);
+    socket.on("shape:deleted", handleShapeUpdate);
 
     return () => {
       socket.off("shape:created", handleShapeUpdate);
+      socket.off("shape:deleted", handleShapeUpdate);
     };
   }, []);
 
@@ -245,7 +248,7 @@ export default function Canvas({ boardToken }: CanvasProps) {
               handle,
             };
 
-            setAction("moving");
+            setAction("resizing");
             setActiveHandle(handle);
             return;
           }
@@ -267,7 +270,10 @@ export default function Canvas({ boardToken }: CanvasProps) {
         startY: y,
         originalShape: selected,
       };
-
+      socket.emit("shape:select", {
+        activeBoardToken,
+        selectedShapeId: selected.id,
+      });
       setAction("moving");
       return;
     }
@@ -939,7 +945,7 @@ export default function Canvas({ boardToken }: CanvasProps) {
   }, [shapes, currentShape, dimensions, selectedShapeId]);
 
   useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
+    const handleKeyDown = async (e: KeyboardEvent) => {
       // Keys typed into the text box or share modal, or used with Ctrl/Cmd/Alt, are not canvas shortcuts.
       if (isTyping || isShareOpen || e.ctrlKey || e.metaKey || e.altKey) return;
 
@@ -975,6 +981,10 @@ export default function Canvas({ boardToken }: CanvasProps) {
       if (e.key === "Delete" || e.key === "Backspace") {
         setShapes((prev) =>
           prev.filter((shape) => shape.id !== selectedShapeId),
+        );
+        await shapeDelete(
+          activeBoardToken,
+          shapes.filter((shape) => shape.id !== selectedShapeId),
         );
         setSelectedShapeId(null);
         dragRef.current = null;

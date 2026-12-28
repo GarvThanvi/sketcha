@@ -5,7 +5,10 @@ import boardRouter from "./modules/board.route";
 import { createServer } from "node:http";
 import { Server } from "socket.io";
 import { prisma } from "./config/database";
-import { shapeCreateSchema } from "./modules/board.validation";
+import {
+  shapeCreateSchema,
+  shapeDeleteSchema,
+} from "./modules/board.validation";
 
 const app = express();
 const PORT = process.env.PORT;
@@ -91,6 +94,33 @@ io.on("connection", (socket) => {
     socket
       .to(`board:${updatedBoard.id}`)
       .emit("shape:created", { updatedShapes: updatedBoard.data });
+  });
+
+  socket.on("shape:delete", async ({ shapes, token }, callback) => {
+    const parsedBody = shapeDeleteSchema.safeParse({
+      shapes,
+      token,
+    });
+
+    if (!parsedBody.success) {
+      return callback({
+        success: false,
+        error: parsedBody.error.issues[0]?.message,
+      });
+    }
+
+    const updatedBoard = await prisma.board.update({
+      where: { shareToken: token },
+      data: { data: shapes },
+    });
+
+    socket
+      .to(`board:${updatedBoard.id}`)
+      .emit("shape:deleted", { updatedShapes: updatedBoard.data });
+  });
+
+  socket.on("shape:select", async ({ token, shapeId }, callback) => {
+    console.log("shape select we got", {token, shapeId})
   });
 
   socket.on("disconnection", () => {
