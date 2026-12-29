@@ -8,6 +8,7 @@ import { prisma } from "./config/database";
 import {
   shapeCreateSchema,
   shapeDeleteSchema,
+  shapeSelectSchema,
 } from "./modules/board.validation";
 
 const app = express();
@@ -119,8 +120,34 @@ io.on("connection", (socket) => {
       .emit("shape:deleted", { updatedShapes: updatedBoard.data });
   });
 
-  socket.on("shape:select", async ({ token, shapeId }, callback) => {
-    console.log("shape select we got", {token, shapeId})
+  socket.on("shape:select", async ({ selectedShapeId, token }, callback) => {
+    const parsedBody = shapeSelectSchema.safeParse({
+      selectedShapeId,
+      token,
+    });
+
+    if (!parsedBody.success) {
+      return callback({
+        success: false,
+        error: parsedBody.error.issues[0]?.message,
+      });
+    }
+
+    const board = await prisma.board.findUnique({
+      where: { shareToken: token },
+      select: { id: true },
+    });
+
+    if (!board) {
+      return callback({
+        success: false,
+        error: "Board not found",
+      });
+    }
+
+    socket
+      .to(`board:${board.id}`)
+      .emit("shape:selected", { selectedShapeId });
   });
 
   socket.on("disconnection", () => {

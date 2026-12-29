@@ -80,3 +80,8 @@ export const shapeDeleteSchema = z.object({
   data: z.array(shapeSchema).max(10000).default([]),
   token: z.string().min(1, "Share Token is required"),
 });
+
+export const shapeSelectSchema = z.object({
+  selectedShapeId: z.string().min(1, "SelectedShapeId is required"),
+  token: z.string().min(1, "Share Token is required"),
+});

@@ -13,6 +13,7 @@ import {
   joinBoard,
   shapeCreate,
   shapeDelete,
+  shapeSelect,
 } from "@/lib/boardSocket";
 import { socket } from "@/lib/socket";
 
@@ -63,6 +64,10 @@ export default function Canvas({ boardToken }: CanvasProps) {
   const textAreaRef = useRef<HTMLTextAreaElement>(null);
 
   const [selectedShapeId, setSelectedShapeId] = useState<string | null>(null);
+
+  const [remoteSelectedShapeId, setRemoteSelectedShapeId] = useState<
+    string | null
+  >(null);
 
   const [tempTextShape, setTempTextShape] = useState<TextShape | null>(null);
 
@@ -191,12 +196,22 @@ export default function Canvas({ boardToken }: CanvasProps) {
       setShapes(updatedShapes);
     };
 
+    const handleShapeSelected = ({
+      selectedShapeId,
+    }: {
+      selectedShapeId: string;
+    }) => {
+      setRemoteSelectedShapeId(selectedShapeId);
+    };
+
     socket.on("shape:created", handleShapeUpdate);
     socket.on("shape:deleted", handleShapeUpdate);
+    socket.on("shape:selected", handleShapeSelected);
 
     return () => {
       socket.off("shape:created", handleShapeUpdate);
       socket.off("shape:deleted", handleShapeUpdate);
+      socket.off("shape:selected", handleShapeSelected);
     };
   }, []);
 
@@ -270,10 +285,7 @@ export default function Canvas({ boardToken }: CanvasProps) {
         startY: y,
         originalShape: selected,
       };
-      socket.emit("shape:select", {
-        activeBoardToken,
-        selectedShapeId: selected.id,
-      });
+      shapeSelect(activeBoardToken, selected.id);
       setAction("moving");
       return;
     }
@@ -614,9 +626,10 @@ export default function Canvas({ boardToken }: CanvasProps) {
   const drawTextSelection = (
     ctx: CanvasRenderingContext2D,
     shape: TextShape,
+    color: string,
   ) => {
     ctx.font = `${shape.fontSize}px ${shape.fontFamily}`;
-    ctx.strokeStyle = "#3b82f6";
+    ctx.strokeStyle = color;
     ctx.lineWidth = 1;
     ctx.strokeRect(shape.x - 4, shape.y - 4, shape.width + 8, shape.height + 8);
   };
@@ -659,13 +672,20 @@ export default function Canvas({ boardToken }: CanvasProps) {
 
     shapes.forEach((shape) => {
       const isSelected = shape.id === selectedShapeId;
-      drawShape(ctx, shape, isSelected ? "#3b82f6" : "#1e293b");
+      const isRemoteSelected = shape.id === remoteSelectedShapeId;
+      drawShape(
+        ctx,
+        shape,
+        isSelected ? "#3b82f6" : isRemoteSelected ? "#f97316" : "#1e293b",
+      );
 
       if (isSelected) {
         drawResizeHandles(ctx, shape);
         if (shape.type === "Text") {
-          drawTextSelection(ctx, shape);
+          drawTextSelection(ctx, shape, "#3b82f6");
         }
+      } else if (isRemoteSelected && shape.type === "Text") {
+        drawTextSelection(ctx, shape, "#f97316");
       }
     });
 
@@ -942,7 +962,7 @@ export default function Canvas({ boardToken }: CanvasProps) {
     if (!ctx) return;
 
     draw(ctx);
-  }, [shapes, currentShape, dimensions, selectedShapeId]);
+  }, [shapes, currentShape, dimensions, selectedShapeId, remoteSelectedShapeId]);
 
   useEffect(() => {
     const handleKeyDown = async (e: KeyboardEvent) => {
