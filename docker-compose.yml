@@ -1,0 +1,14 @@
+services:
+  db:
+    image: postgres:17
+    environment:
+      # Local development only. Applied the first time the volume is created.
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: sketcha
+    ports:
+      - "127.0.0.1:5432:5432" # only reachable from this laptop
+    volumes:
+      - db-data:/var/lib/postgresql/data # keeps data when the container is deleted
+
+volumes:
+  db-data:
