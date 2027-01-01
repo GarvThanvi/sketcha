@@ -174,7 +174,9 @@ io.on("connection", (socket) => {
       });
     }
 
-    socket.to(`board:${board.id}`).emit("shape:moved", { movedShape });
+    socket
+      .to(`board:${board.id}`)
+      .emit("shape:moved", { movedShape: parsedBody.data.movedShape });
   });
 
   socket.on("disconnection", () => {

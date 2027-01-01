@@ -51,6 +51,7 @@ const textSchema = z.object({
   text: z.string().max(5000),
   width: dimensionSchema,
   height: dimensionSchema,
+  fontFamily: z.string().max(100).optional(),
   fontSize: z.number().finite().positive().optional(),
   color: z.string().max(50).optional(),
 });
