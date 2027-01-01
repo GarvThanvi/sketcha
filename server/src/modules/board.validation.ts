@@ -88,6 +88,6 @@ export const shapeSelectSchema = z.object({
 });
 
 export const shapeMoveSchema = z.object({
-  movedShape: z.object(),
+  movedShape: shapeSchema,
   token: z.string().min(1, "Share Token is required"),
 })

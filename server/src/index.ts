@@ -173,7 +173,6 @@ io.on("connection", (socket) => {
         error: "Board not found",
       });
     }
-
     socket
       .to(`board:${board.id}`)
       .emit("shape:moved", { movedShape: parsedBody.data.movedShape });

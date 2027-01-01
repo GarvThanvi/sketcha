@@ -338,14 +338,16 @@ export default function Canvas({ boardToken }: CanvasProps) {
       const dx = x - startX;
       const dy = y - startY;
 
+      const resizedShape = resizeShape(originalShape, handle, dx, dy)
+
       setShapes((prev) =>
         prev.map((shape) =>
           shape.id === originalShape.id
-            ? resizeShape(originalShape, handle, dx, dy)
+            ? resizedShape
             : shape,
         ),
       );
-
+      shapeMove(activeBoardToken, resizedShape);
       e.currentTarget.style.cursor = getResizeCursor(handle);
       return;
     }
