@@ -8,6 +8,7 @@ import { prisma } from "./config/database";
 import {
   shapeCreateSchema,
   shapeDeleteSchema,
+  shapeMoveSchema,
   shapeSelectSchema,
 } from "./modules/board.validation";
 
@@ -145,9 +146,35 @@ io.on("connection", (socket) => {
       });
     }
 
-    socket
-      .to(`board:${board.id}`)
-      .emit("shape:selected", { selectedShapeId });
+    socket.to(`board:${board.id}`).emit("shape:selected", { selectedShapeId });
+  });
+
+  socket.on("shape:move", async ({ token, movedShape }, callback) => {
+    const parsedBody = shapeMoveSchema.safeParse({
+      movedShape,
+      token,
+    });
+
+    if (!parsedBody.success) {
+      return callback({
+        success: false,
+        error: parsedBody.error.issues[0]?.message,
+      });
+    }
+
+    const board = await prisma.board.findUnique({
+      where: { shareToken: token },
+      select: { id: true },
+    });
+
+    if (!board) {
+      return callback({
+        success: false,
+        error: "Board not found",
+      });
+    }
+
+    socket.to(`board:${board.id}`).emit("shape:moved", { movedShape });
   });
 
   socket.on("disconnection", () => {

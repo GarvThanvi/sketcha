@@ -85,3 +85,8 @@ export const shapeSelectSchema = z.object({
   selectedShapeId: z.string().min(1, "SelectedShapeId is required"),
   token: z.string().min(1, "Share Token is required"),
 });
+
+export const shapeMoveSchema = z.object({
+  movedShape: z.object(),
+  token: z.string().min(1, "Share Token is required"),
+})

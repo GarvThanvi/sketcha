@@ -13,6 +13,7 @@ import {
   joinBoard,
   shapeCreate,
   shapeDelete,
+  shapeMove,
   shapeSelect,
 } from "@/lib/boardSocket";
 import { socket } from "@/lib/socket";
@@ -204,14 +205,26 @@ export default function Canvas({ boardToken }: CanvasProps) {
       setRemoteSelectedShapeId(selectedShapeId);
     };
 
+    const handleShapeMove = ({movedShape} : {movedShape: Shape}) => {
+      setShapes((prev) =>
+        prev.map((shape) =>
+          shape.id === movedShape.id
+            ? movedShape
+            : shape,
+        ),
+      );
+    }
+
     socket.on("shape:created", handleShapeUpdate);
     socket.on("shape:deleted", handleShapeUpdate);
     socket.on("shape:selected", handleShapeSelected);
+    socket.on("shape:moved", handleShapeMove)
 
     return () => {
       socket.off("shape:created", handleShapeUpdate);
       socket.off("shape:deleted", handleShapeUpdate);
       socket.off("shape:selected", handleShapeSelected);
+      socket.off("shape:moved", handleShapeMove)
     };
   }, []);
 
@@ -343,14 +356,16 @@ export default function Canvas({ boardToken }: CanvasProps) {
       const dx = x - startX;
       const dy = y - startY;
 
+      const movedShape: Shape = moveShape(originalShape, dx, dy)
+
       setShapes((prev) =>
         prev.map((shape) =>
           shape.id === originalShape.id
-            ? moveShape(originalShape, dx, dy)
+            ? movedShape
             : shape,
         ),
       );
-
+      shapeMove(activeBoardToken, movedShape);
       e.currentTarget.style.cursor = "move";
       return;
     }
