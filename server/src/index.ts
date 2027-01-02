@@ -178,6 +178,25 @@ io.on("connection", (socket) => {
       .emit("shape:moved", { movedShape: parsedBody.data.movedShape });
   });
 
+  socket.on(
+    "shape:deselect",
+    async ({ token }: { token: string }, callback) => {
+      if (!token) return;
+      const board = await prisma.board.findUnique({
+        where: { shareToken: token },
+        select: { id: true },
+      });
+
+      if (!board) {
+        return callback({
+          success: false,
+          error: "Board not found",
+        });
+      }
+      socket.to(`board:${board.id}`).emit("shape:deselected");
+    },
+  );
+
   socket.on("disconnection", () => {
     console.log(`Client disconnected ${socket.id}`);
   });

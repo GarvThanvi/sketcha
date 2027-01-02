@@ -13,6 +13,7 @@ import {
   joinBoard,
   shapeCreate,
   shapeDelete,
+  shapeDeSelect,
   shapeMove,
   shapeSelect,
 } from "@/lib/boardSocket";
@@ -205,26 +206,28 @@ export default function Canvas({ boardToken }: CanvasProps) {
       setRemoteSelectedShapeId(selectedShapeId);
     };
 
-    const handleShapeMove = ({movedShape} : {movedShape: Shape}) => {
+    const handleShapeMove = ({ movedShape }: { movedShape: Shape }) => {
       setShapes((prev) =>
-        prev.map((shape) =>
-          shape.id === movedShape.id
-            ? movedShape
-            : shape,
-        ),
+        prev.map((shape) => (shape.id === movedShape.id ? movedShape : shape)),
       );
-    }
+    };
+
+    const handleShapeDeSelect = () => {
+      setRemoteSelectedShapeId(null);
+    };
 
     socket.on("shape:created", handleShapeUpdate);
     socket.on("shape:deleted", handleShapeUpdate);
     socket.on("shape:selected", handleShapeSelected);
-    socket.on("shape:moved", handleShapeMove)
+    socket.on("shape:moved", handleShapeMove);
+    socket.on("shape:deselected", handleShapeDeSelect);
 
     return () => {
       socket.off("shape:created", handleShapeUpdate);
       socket.off("shape:deleted", handleShapeUpdate);
       socket.off("shape:selected", handleShapeSelected);
-      socket.off("shape:moved", handleShapeMove)
+      socket.off("shape:moved", handleShapeMove);
+      socket.off("shape:deselected", handleShapeDeSelect);
     };
   }, []);
 
@@ -288,6 +291,7 @@ export default function Canvas({ boardToken }: CanvasProps) {
       if (!selected) {
         setSelectedShapeId(null);
         dragRef.current = null;
+        shapeDeSelect(activeBoardToken);
         return;
       }
 
@@ -338,13 +342,11 @@ export default function Canvas({ boardToken }: CanvasProps) {
       const dx = x - startX;
       const dy = y - startY;
 
-      const resizedShape = resizeShape(originalShape, handle, dx, dy)
+      const resizedShape = resizeShape(originalShape, handle, dx, dy);
 
       setShapes((prev) =>
         prev.map((shape) =>
-          shape.id === originalShape.id
-            ? resizedShape
-            : shape,
+          shape.id === originalShape.id ? resizedShape : shape,
         ),
       );
       shapeMove(activeBoardToken, resizedShape);
@@ -358,13 +360,11 @@ export default function Canvas({ boardToken }: CanvasProps) {
       const dx = x - startX;
       const dy = y - startY;
 
-      const movedShape: Shape = moveShape(originalShape, dx, dy)
+      const movedShape: Shape = moveShape(originalShape, dx, dy);
 
       setShapes((prev) =>
         prev.map((shape) =>
-          shape.id === originalShape.id
-            ? movedShape
-            : shape,
+          shape.id === originalShape.id ? movedShape : shape,
         ),
       );
       shapeMove(activeBoardToken, movedShape);
@@ -979,7 +979,13 @@ export default function Canvas({ boardToken }: CanvasProps) {
     if (!ctx) return;
 
     draw(ctx);
-  }, [shapes, currentShape, dimensions, selectedShapeId, remoteSelectedShapeId]);
+  }, [
+    shapes,
+    currentShape,
+    dimensions,
+    selectedShapeId,
+    remoteSelectedShapeId,
+  ]);
 
   useEffect(() => {
     const handleKeyDown = async (e: KeyboardEvent) => {
